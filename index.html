@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HND Application Form — AL HAMID NETWORK COMPUTERS</title>
+<style>
+  :root{
+    --ink:#173629;
+    --paper:#F7F5EE;
+    --card:#ffffff;
+    --green:#0B6E4F;
+    --green-dark:#0A5A41;
+    --gold:#C99A2E;
+    --line:#DCD6C4;
+    --danger:#B3441E;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:"Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif;
+    line-height:1.5;
+  }
+  .wrap{max-width:760px;margin:0 auto;padding:0 16px 60px;}
+
+  /* Header */
+  header{
+    background:linear-gradient(135deg, var(--green) 0%, var(--green-dark) 100%);
+    color:#fff;
+    padding:28px 16px 24px;
+    text-align:center;
+    border-bottom:4px solid var(--gold);
+  }
+  header .badge{
+    font-size:12px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    opacity:.85;
+    margin-bottom:6px;
+  }
+  header h1{
+    margin:0 0 4px;
+    font-family:Georgia, "Times New Roman", serif;
+    font-size:26px;
+    letter-spacing:.02em;
+  }
+  header p{margin:2px 0;font-size:13.5px;opacity:.92;}
+
+  /* Sections */
+  .card{
+    background:var(--card);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    margin-top:20px;
+    overflow:hidden;
+  }
+  .section-title{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    background:#F0EDE1;
+    border-bottom:1px solid var(--line);
+    padding:12px 18px;
+    font-family:Georgia, serif;
+    font-size:15px;
+    font-weight:700;
+    color:var(--green-dark);
+  }
+  .section-title .num{
+    background:var(--green);
+    color:#fff;
+    width:22px;height:22px;
+    border-radius:50%;
+    display:flex;align-items:center;justify-content:center;
+    font-size:11px;
+    font-family:system-ui, sans-serif;
+  }
+  .section-body{padding:16px 18px 6px;}
+
+  .field{margin-bottom:14px;}
+  .field label{
+    display:block;
+    font-size:13px;
+    font-weight:600;
+    margin-bottom:4px;
+    color:#3A4A42;
+  }
+  .field label .req{color:var(--danger);}
+  .field input, .field select, .field textarea{
+    width:100%;
+    padding:10px 11px;
+    border:1px solid #C9C2AC;
+    border-radius:7px;
+    font-size:14px;
+    font-family:inherit;
+    background:#fff;
+    color:var(--ink);
+  }
+  .field input:focus, .field select:focus, .field textarea:focus{
+    outline:none;
+    border-color:var(--green);
+    box-shadow:0 0 0 3px rgba(11,110,79,0.15);
+  }
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;}
+  @media (max-width:520px){.grid2{grid-template-columns:1fr;}}
+
+  /* Docs checklist */
+  .doc-list{list-style:none;margin:0;padding:0;}
+  .doc-list li{
+    display:flex;gap:10px;align-items:flex-start;
+    padding:8px 0;
+    border-bottom:1px dashed var(--line);
+    font-size:14px;
+  }
+  .doc-list li:last-child{border-bottom:none;}
+  .doc-list input[type=checkbox]{margin-top:3px;width:16px;height:16px;accent-color:var(--green);}
+  .doc-note{
+    background:#FBF3E1;
+    border:1px solid #E9D9AE;
+    border-radius:8px;
+    padding:10px 12px;
+    font-size:12.5px;
+    color:#6B5116;
+    margin-top:10px;
+  }
+
+  /* Payment */
+  .pay-box{
+    background:#F0F8F4;
+    border:1px solid #BFE0D0;
+    border-radius:8px;
+    padding:14px;
+    font-size:14px;
+  }
+  .pay-box .acct{
+    font-family:"Courier New", monospace;
+    font-size:16px;
+    font-weight:700;
+    color:var(--green-dark);
+    letter-spacing:.03em;
+  }
+
+  /* Buttons */
+  .actions{margin-top:22px;display:flex;flex-direction:column;gap:10px;}
+  button{
+    border:none;
+    border-radius:8px;
+    padding:14px 18px;
+    font-size:15px;
+    font-weight:700;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  #submitBtn{background:var(--green);color:#fff;}
+  #submitBtn:hover{background:var(--green-dark);}
+  #submitBtn:disabled{background:#9CBEAF;cursor:not-allowed;}
+  #waBtn{background:#25D366;color:#053B22;display:none;}
+  #waBtn:hover{background:#1EBE5A;}
+
+  .status{
+    margin-top:14px;
+    padding:12px 14px;
+    border-radius:8px;
+    font-size:14px;
+    display:none;
+  }
+  .status.ok{display:block;background:#E7F5EC;border:1px solid #B9E0C6;color:#1C5C33;}
+  .status.err{display:block;background:#FCE9E4;border:1px solid #EFC1B2;color:#8A2E13;}
+
+  footer{
+    text-align:center;
+    margin-top:30px;
+    font-size:12px;
+    color:#7A7362;
+  }
+  .req-star{color:var(--danger);}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="badge">AH Networks Computers</div>
+  <h1>AL HAMID NETWORK COMPUTERS</h1>
+  <p>Federal Polytechnic Offa — HND Admission Form Processing</p>
+</header>
+
+<div class="wrap">
+
+  <form id="hndForm">
+
+    <!-- PERSONAL -->
+    <div class="card">
+      <div class="section-title"><span class="num">1</span> Personal Information</div>
+      <div class="section-body">
+        <div class="field"><label>Full Name <span class="req">*</span></label><input required name="fullName" type="text"></div>
+        <div class="grid2">
+          <div class="field"><label>Phone Number <span class="req">*</span></label><input required name="phone" type="tel"></div>
+          <div class="field"><label>Email Address <span class="req">*</span></label><input required name="email" type="email"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>NIN <span class="req">*</span></label><input required name="nin" type="text" maxlength="11"></div>
+          <div class="field"><label>Date of Birth <span class="req">*</span></label><input required name="dob" type="date"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Gender <span class="req">*</span></label>
+            <select required name="gender">
+              <option value="">Select</option>
+              <option>Male</option><option>Female</option>
+            </select>
+          </div>
+          <div class="field"><label>Religion</label><input name="religion" type="text"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Nationality <span class="req">*</span></label><input required name="nationality" type="text" value="Nigerian"></div>
+          <div class="field"><label>State of Origin <span class="req">*</span></label><input required name="state" type="text"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>Local Government Area <span class="req">*</span></label><input required name="lga" type="text"></div>
+          <div class="field"><label>Town/City <span class="req">*</span></label><input required name="town" type="text"></div>
+        </div>
+        <div class="field"><label>Residential Address <span class="req">*</span></label><textarea required name="address" rows="2"></textarea></div>
+      </div>
+    </div>
+
+    <!-- ACADEMIC -->
+    <div class="card">
+      <div class="section-title"><span class="num">2</span> Academic Information</div>
+      <div class="section-body">
+        <div class="field"><label>ND Course Studied <span class="req">*</span></label><input required name="ndCourse" type="text"></div>
+        <div class="field"><label>Intended HND Course <span class="req">*</span></label><input required name="hndCourse" type="text"></div>
+        <div class="field"><label>ND Institution Name <span class="req">*</span></label><input required name="ndSchool" type="text"></div>
+        <div class="grid2">
+          <div class="field"><label>School Location (State) <span class="req">*</span></label><input required name="schoolState" type="text"></div>
+          <div class="field"><label>Discipline/Department <span class="req">*</span></label><input required name="dept" type="text"></div>
+        </div>
+        <div class="grid2">
+          <div class="field"><label>ND Grade &amp; CGPA <span class="req">*</span></label><input required name="grade" type="text" placeholder="e.g. Upper Credit, 3.65"></div>
+          <div class="field"><label>Graduation Year &amp; Matric No. <span class="req">*</span></label><input required name="gradYear" type="text" placeholder="e.g. 2022, ND/2019/1234"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NEXT OF KIN -->
+    <div class="card">
+      <div class="section-title"><span class="num">3</span> Next of Kin Details</div>
+      <div class="section-body">
+        <div class="field"><label>Next of Kin Name <span class="req">*</span></label><input required name="kinName" type="text"></div>
+        <div class="grid2">
+          <div class="field"><label>Relationship to You <span class="req">*</span></label><input required name="kinRelation" type="text"></div>
+          <div class="field"><label>Phone Number <span class="req">*</span></label><input required name="kinPhone" type="tel"></div>
+        </div>
+        <div class="field"><label>Email Address</label><input name="kinEmail" type="email"></div>
+        <div class="field"><label>Residential Address <span class="req">*</span></label><textarea required name="kinAddress" rows="2"></textarea></div>
+      </div>
+    </div>
+
+    <!-- SPONSORSHIP -->
+    <div class="card">
+      <div class="section-title"><span class="num">4</span> Sponsorship</div>
+      <div class="section-body">
+        <div class="field"><label>Sponsorship Type <span class="req">*</span></label>
+          <select required name="sponsorship">
+            <option value="">Select</option>
+            <option>Self</option>
+            <option>Parent</option>
+            <option>Guardian</option>
+            <option>Relative</option>
+            <option>Organization</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- DOCUMENTS -->
+    <div class="card">
+      <div class="section-title"><span class="num">5</span> Documents Required</div>
+      <div class="section-body">
+        <ul class="doc-list">
+          <li><input type="checkbox" id="d1"><label for="d1">Passport Photograph</label></li>
+          <li><input type="checkbox" id="d2"><label for="d2">O'Level Result(s)</label></li>
+          <li><input type="checkbox" id="d3"><label for="d3">ND Result/Statement</label></li>
+          <li><input type="checkbox" id="d4"><label for="d4">Testimonial (if available)</label></li>
+          <li><input type="checkbox" id="d5"><label for="d5">NIN Slip</label></li>
+        </ul>
+        <div class="doc-note">
+          This form does not attach files. After submitting, send these documents as photos/PDFs directly in this WhatsApp chat.
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYMENT -->
+    <div class="card">
+      <div class="section-title"><span class="num">6</span> Processing Payment</div>
+      <div class="section-body">
+        <div class="pay-box">
+          PalmPay: <span class="acct">8910909627</span> or <span class="acct">8188457102</span><br>
+          Account Name: Adegboyega Abdulhamid Chukwebuka<br><br>
+          ⚠️ Send proof of payment in this chat after transfer for confirmation.
+        </div>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="submit" id="submitBtn">Submit Application</button>
+      <button type="button" id="waBtn">Send Summary via WhatsApp</button>
+    </div>
+
+    <div class="status" id="statusBox"></div>
+  </form>
+
+  <footer>
+    AL HAMID NETWORK COMPUTERS — Reliable • Fast • Trusted<br>
+    Federal Polytechnic Offa HND Admission Processing
+  </footer>
+</div>
+
+<script>
+  // ======= CONFIGURE THESE TWO VALUES =======
+  var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxixvks5jF0Cyr2Jij1m0tcBajkJsvvJrL6i7LGYqHYjBr2ume8-XbNYiJ6P14h9SrFxQ/exec";
+  var BUSINESS_WHATSAPP_NUMBER = "234XXXXXXXXXX"; // country code + number, no + or spaces
+  // ===========================================
+
+  var form = document.getElementById('hndForm');
+  var submitBtn = document.getElementById('submitBtn');
+  var waBtn = document.getElementById('waBtn');
+  var statusBox = document.getElementById('statusBox');
+
+  var fieldLabels = {
+    fullName:"Full Name", phone:"Phone Number", email:"Email Address", nin:"NIN",
+    dob:"Date of Birth", gender:"Gender", religion:"Religion", nationality:"Nationality",
+    state:"State of Origin", lga:"Local Government Area", town:"Town/City", address:"Residential Address",
+    ndCourse:"ND Course Studied", hndCourse:"Intended HND Course", ndSchool:"ND Institution Name",
+    schoolState:"School Location (State)", dept:"Discipline/Department", grade:"ND Grade & CGPA",
+    gradYear:"Graduation Year & Matric No.", kinName:"Next of Kin Name", kinRelation:"Relationship to You",
+    kinPhone:"Next of Kin Phone", kinEmail:"Next of Kin Email", kinAddress:"Next of Kin Address",
+    sponsorship:"Sponsorship Type"
+  };
+
+  function buildSummary(data){
+    var lines = ["*HND APPLICATION DETAILS*",""];
+    Object.keys(fieldLabels).forEach(function(key){
+      lines.push(fieldLabels[key] + ": " + (data[key] || "-"));
+    });
+    return lines.join("\n");
+  }
+
+  var lastData = null;
+
+  form.addEventListener('submit', function(e){
+    e.preventDefault();
+    statusBox.className = "status";
+    statusBox.textContent = "";
+
+    var formData = new FormData(form);
+    var data = {};
+    formData.forEach(function(value, key){ data[key] = value; });
+    lastData = data;
+
+    submitBtn.disabled = true;
+    submitBtn.textContent = "Submitting...";
+
+    if (!GOOGLE_SCRIPT_URL || GOOGLE_SCRIPT_URL.indexOf("PASTE_YOUR") === 0){
+      // Not configured yet — skip the network call so the form is still usable/testable
+      finishSubmit();
+      return;
+    }
+
+    fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      mode: "no-cors",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data)
+    }).then(function(){
+      finishSubmit();
+    }).catch(function(){
+      submitBtn.disabled = false;
+      submitBtn.textContent = "Submit Application";
+      statusBox.className = "status err";
+      statusBox.textContent = "Could not reach the server. Check your connection and try again.";
+    });
+  });
+
+  function finishSubmit(){
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Application";
+    statusBox.className = "status ok";
+    statusBox.textContent = "✅ Application recorded. Tap 'Send Summary via WhatsApp' below, then attach your documents and payment proof in the chat.";
+    waBtn.style.display = "block";
+  }
+
+  waBtn.addEventListener('click', function(){
+    if (!lastData) return;
+    var text = encodeURIComponent(buildSummary(lastData));
+    var url = "https://wa.me/" +2348073244352 + "?text=" + text;
+    window.open(url, "_blank");
+  });
+</script>
+
+</body>
+</html>
