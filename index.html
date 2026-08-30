@@ -320,7 +320,7 @@
 <script>
   // ======= CONFIGURE THESE TWO VALUES =======
   var GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxixvks5jF0Cyr2Jij1m0tcBajkJsvvJrL6i7LGYqHYjBr2ume8-XbNYiJ6P14h9SrFxQ/exec";
-  var BUSINESS_WHATSAPP_NUMBER = "234XXXXXXXXXX"; // country code + number, no + or spaces
+  var BUSINESS_WHATSAPP_NUMBER = "2348073244352"; // country code + number, no + or spaces
   // ===========================================
 
   var form = document.getElementById('hndForm');
@@ -394,7 +394,7 @@
   waBtn.addEventListener('click', function(){
     if (!lastData) return;
     var text = encodeURIComponent(buildSummary(lastData));
-    var url = "https://wa.me/" +2348073244352 + "?text=" + text;
+    var url = "https://wa.me/" + BUSINESS_WHATSAPP_NUMBER + "?text=" + text;
     window.open(url, "_blank");
   });
 </script>
