@@ -201,6 +201,28 @@
     color:#7A7362;
   }
   .req-star{color:var(--danger);}
+  .resume-banner{
+    display:none;
+    background:#FFF6E0;
+    border:1px solid #EBD9A6;
+    border-radius:8px;
+    padding:12px 14px;
+    margin-top:18px;
+    font-size:13.5px;
+    color:#6B5116;
+  }
+  .resume-banner .btns{margin-top:8px;display:flex;gap:8px;}
+  .resume-banner button{
+    font-size:13px;
+    padding:7px 12px;
+    border-radius:6px;
+    border:none;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .resume-banner .resume-yes{background:var(--green);color:#fff;}
+  .resume-banner .resume-no{background:#E8E2CE;color:#4A4530;}
+  .status.warn{display:block;background:#FFF6E0;border:1px solid #EBD9A6;color:#6B5116;}
   .privacy-note{
     font-size:11.5px;
     color:#6B7A72;
@@ -229,6 +251,14 @@
 </header>
 
 <div class="wrap">
+
+  <div class="resume-banner" id="resumeBanner">
+    📝 You have an unfinished application saved on this device. Resume where you left off?
+    <div class="btns">
+      <button type="button" class="resume-yes" id="resumeYes">Resume</button>
+      <button type="button" class="resume-no" id="resumeNo">Discard</button>
+    </div>
+  </div>
 
   <form id="hndForm">
 
@@ -392,6 +422,68 @@
   var schoolOtherWrap = document.getElementById('schoolOtherWrap');
   var schoolOtherInput = document.getElementById('hndInstitutionOther');
   var contactWaLink = document.getElementById('contactWaLink');
+  var resumeBanner = document.getElementById('resumeBanner');
+  var resumeYes = document.getElementById('resumeYes');
+  var resumeNo = document.getElementById('resumeNo');
+  var DRAFT_KEY = 'hndFormDraft_v1';
+
+  // ---- Autosave / resume draft ----
+  function collectDraft(){
+    var draft = {};
+    Array.prototype.forEach.call(form.elements, function(el){
+      if (!el.name) return;
+      if (el.type === 'checkbox') draft[el.name] = el.checked;
+      else draft[el.name] = el.value;
+    });
+    draft.__schoolOther = schoolOtherInput.value;
+    return draft;
+  }
+
+  function saveDraft(){
+    try {
+      localStorage.setItem(DRAFT_KEY, JSON.stringify(collectDraft()));
+    } catch (err) { /* storage unavailable — fail silently, form still works */ }
+  }
+
+  function applyDraft(draft){
+    Array.prototype.forEach.call(form.elements, function(el){
+      if (!el.name || !(el.name in draft)) return;
+      if (el.type === 'checkbox') el.checked = !!draft[el.name];
+      else el.value = draft[el.name];
+    });
+    if (draft.__schoolOther) schoolOtherInput.value = draft.__schoolOther;
+    if (schoolSelect.value === '__other__') schoolOtherWrap.style.display = 'block';
+  }
+
+  function clearDraft(){
+    try { localStorage.removeItem(DRAFT_KEY); } catch (err) {}
+  }
+
+  form.addEventListener('input', saveDraft);
+  form.addEventListener('change', saveDraft);
+
+  (function checkForDraft(){
+    var raw;
+    try { raw = localStorage.getItem(DRAFT_KEY); } catch (err) { return; }
+    if (!raw) return;
+    var draft;
+    try { draft = JSON.parse(raw); } catch (err) { return; }
+    var hasContent = Object.keys(draft).some(function(k){ return draft[k] && draft[k] !== false; });
+    if (hasContent) resumeBanner.style.display = 'block';
+  })();
+
+  resumeYes.addEventListener('click', function(){
+    var raw = localStorage.getItem(DRAFT_KEY);
+    if (raw){
+      try { applyDraft(JSON.parse(raw)); } catch (err) {}
+    }
+    resumeBanner.style.display = 'none';
+  });
+
+  resumeNo.addEventListener('click', function(){
+    clearDraft();
+    resumeBanner.style.display = 'none';
+  });
 
   // Show/hide the free-text institution field
   schoolSelect.addEventListener('change', function(){
@@ -462,6 +554,7 @@
       .filter(Boolean)
       .join(" ");
     lastData = data;
+    lastData.__isDuplicate = false;
 
     submitBtn.disabled = true;
     submitBtn.textContent = "Submitting...";
@@ -472,28 +565,51 @@
       return;
     }
 
-    fetch(GOOGLE_SCRIPT_URL, {
-      method: "POST",
-      mode: "no-cors",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(data)
-    }).then(function(){
-      finishSubmit();
-    }).catch(function(){
-      submitBtn.disabled = false;
-      submitBtn.textContent = "Submit Application";
-      statusBox.className = "status err";
-      statusBox.textContent = "Could not reach the server. Check your connection and try again.";
-    });
+    // Duplicate check first (read-only GET, same safe pattern as the institutions list).
+    // This never blocks submission — it only decides which confirmation message to show.
+    var dupCheckUrl = GOOGLE_SCRIPT_URL + "?action=checkDuplicate&nin=" + encodeURIComponent(data.nin || "") +
+      "&phone=" + encodeURIComponent(data.phone || "");
+
+    fetch(dupCheckUrl)
+      .then(function(r){ return r.json(); })
+      .then(function(result){
+        lastData.__isDuplicate = !!(result && result.duplicate);
+      })
+      .catch(function(){ /* if the check fails, just proceed as normal */ })
+      .then(function(){
+        return fetch(GOOGLE_SCRIPT_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(data)
+        });
+      })
+      .then(function(){
+        finishSubmit();
+      })
+      .catch(function(){
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit Application";
+        statusBox.className = "status err";
+        statusBox.textContent = "Could not reach the server. Check your connection and try again.";
+      });
   });
 
   function finishSubmit(){
     submitBtn.disabled = false;
     submitBtn.textContent = "Submit Application";
-    statusBox.className = "status ok";
     var school = (lastData && lastData.hndInstitution) ? lastData.hndInstitution : "your chosen institution";
-    statusBox.textContent = "✅ Application Received for " + school + " HND Program. Tap 'Send Summary via WhatsApp' below, attach your documents and payment proof, and we'll respond within minutes — kindly stay tuned.";
+
+    if (lastData && lastData.__isDuplicate){
+      statusBox.className = "status warn";
+      statusBox.textContent = "⚠️ We found an existing application with this NIN/phone number. If this is a repeat, no need to resubmit — we'll review both and reach out. If it's a mistake, please contact us on WhatsApp.";
+    } else {
+      statusBox.className = "status ok";
+      statusBox.textContent = "✅ Application Received for " + school + " HND Program. Tap 'Send Summary via WhatsApp' below, attach your documents and payment proof, and we'll respond within minutes — kindly stay tuned.";
+    }
+
     waBtn.style.display = "block";
+    clearDraft();
   }
 
   waBtn.addEventListener('click', function(){
